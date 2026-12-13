@@ -212,11 +212,46 @@ class SystemCryptoSettingAdmin(admin.ModelAdmin):
 # admin_site = CustomAdminSite(name='custom_admin')
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
-    list_display = ['user', 'amount', 'balance_after', 'timestamp', 'description']  # Specify fields to display in the admin list
-    search_fields = ['user__username', 'description']  # Search by user and description
-    list_filter = ['timestamp', 'user']  # Add filters for timestamp and user
+    list_display = ['user', 'amount', 'balance_after', 'timestamp', 'created_at', 'description']
+    search_fields = ['user__username', 'user__email', 'description']
+    list_filter = ['timestamp', 'created_at', 'user']
     ordering = ['-timestamp']
+    date_hierarchy = 'timestamp'
+    list_per_page = 50
 
+    # Make it explicit which date can be backdated
+    fieldsets = (
+        ('Transaction', {
+            'fields': ('user', 'amount', 'balance_after', 'description')
+        }),
+        ('Dates', {
+            'fields': ('timestamp', 'created_at'),
+            'description': (
+                'Set "timestamp" to the business/effective date — this can be '
+                'backdated. "created_at" is the immutable system timestamp.'
+            ),
+        }),
+    )
+    readonly_fields = ['created_at']
+
+    # Optional: only superusers can backdate
+    def get_readonly_fields(self, request, obj=None):
+        readonly = list(super().get_readonly_fields(request, obj))
+        if not request.user.is_superuser:
+            readonly.append('timestamp')
+        return readonly
+
+    # Optional: audit who changed a transaction's date
+    def save_model(self, request, obj, form, change):
+        if change and 'timestamp' in form.changed_data:
+            old = Transaction.objects.get(pk=obj.pk)
+            self.message_user(
+                request,
+                f'Transaction timestamp changed from {old.timestamp} to {obj.timestamp}.',
+                level=messages.WARNING,
+            )
+        super().save_model(request, obj, form, change)
+        
 class YourModelAdmin(admin.ModelAdmin):
     list_display = ('image_display',)
 
