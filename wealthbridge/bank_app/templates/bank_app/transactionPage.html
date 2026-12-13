@@ -708,7 +708,6 @@
     <div class="transactions-section">
       <h3 class="section-title"><i class="fas fa-clock"></i> Recent Transactions</h3>
       <div class="table-container">
-        {% if transactions %}
           <table class="transactions-table">
             <thead>
               <tr>
@@ -721,22 +720,31 @@
             </thead>
             <tbody>
               {% for transaction in transactions %}
-                <tr class="{% if transaction.description == 'Credit' %}transaction-credit{% else %}transaction-debit{% endif %}">
+                <tr class="{% if transaction.description == 'Credit' or transaction.description == 'Deposit' %}transaction-credit{% else %}transaction-debit{% endif %}">
                   <td>{{ forloop.counter }}</td>
-                  <td>{{ user_profile.currency }}{{ transaction.amount }}</td>
-                  <td>{{ user_profile.currency }}{{ transaction.balance_after }}</td>
-                  <td>{{ transaction.description }}</td>
-                  <td>{{ transaction.timestamp|date:"M d, Y H:i" }}</td>
+                  <td>
+                    {% if transaction.amount > 0 %}+{% endif %}
+                    {{ user_profile.currency }}{{ transaction.amount|intcomma }}
+                  </td>
+                  <td>{{ user_profile.currency }}{{ transaction.balance_after|intcomma }}</td>
+                  <td>{{ transaction.description|default:"N/A" }}</td>
+                  <td>
+                    {% if transaction.timestamp %}
+                        {{ transaction.timestamp|date:"M d, Y H:i" }}
+                    {% else %}
+                        {{ transaction.created_at|date:"M d, Y H:i" }} 
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                    No transactions found.
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>
           </table>
-        {% else %}
-          <div class="no-transactions">
-            <i class="fas fa-inbox"></i>
-            <p>No recent transactions found.</p>
-          </div>
-        {% endif %}
       </div>
     </div>
 
