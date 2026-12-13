@@ -1,9 +1,14 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.models import User
 from django.urls import reverse
 from django.db.models import Count, Sum
 from django.utils.html import format_html
+from django import forms
+from django.shortcuts import render
 from .models import *
+
+
+# ============ INVESTMENT PLAN ADMIN ============
 
 @admin.register(InvestmentPlan)
 class InvestmentPlanAdmin(admin.ModelAdmin):
@@ -11,17 +16,24 @@ class InvestmentPlanAdmin(admin.ModelAdmin):
     list_filter = ['plan_type', 'is_active']
     search_fields = ['name']
 
+
+# ============ USER INVESTMENT ADMIN ============
+
 @admin.register(UserInvestment)
 class UserInvestmentAdmin(admin.ModelAdmin):
     list_display = ['user', 'investment_plan', 'amount_invested', 'expected_return', 'start_date', 'end_date', 'status']
     list_filter = ['status', 'investment_plan']
     search_fields = ['user__username', 'investment_plan__name']
 
+
+# ============ INVESTMENT TRANSACTION ADMIN ============
+
 @admin.register(InvestmentTransaction)
 class InvestmentTransactionAdmin(admin.ModelAdmin):
     list_display = ['user', 'investment', 'amount', 'transaction_type', 'created_at']
     list_filter = ['transaction_type']
     search_fields = ['user__username']
+
 
 # ============ USER PROFILE ADMIN ============
 
@@ -126,9 +138,7 @@ class CryptoWalletAddressInline(admin.TabularInline):
     classes = ['collapse']
 
 
-# ============ CRYPTO WALLET ADDRESS ADMIN - FIXED ============
-
-# bank_app/admin.py - Update CryptoWalletAddressAdmin
+# ============ CRYPTO WALLET ADDRESS ADMIN ============
 
 @admin.register(CryptoWalletAddress)
 class CryptoWalletAddressAdmin(admin.ModelAdmin):
@@ -139,7 +149,6 @@ class CryptoWalletAddressAdmin(admin.ModelAdmin):
     readonly_fields = ['created_at', 'updated_at', 'created_by']
     list_per_page = 25
 
-    # Remove the copy_button from list_display to simplify
     fieldsets = (
         ('Cryptocurrency Information', {
             'fields': ('crypto', 'network')
@@ -164,10 +173,8 @@ class CryptoWalletAddressAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
     def get_queryset(self, request):
-        # Use select_related but avoid complex joins
         return super().get_queryset(request).select_related('crypto')
 
-    # Remove custom actions that might cause cursor issues
     actions = ['mark_as_active', 'mark_as_inactive']
 
     def mark_as_active(self, request, queryset):
@@ -179,6 +186,7 @@ class CryptoWalletAddressAdmin(admin.ModelAdmin):
         updated = queryset.update(is_active=False)
         self.message_user(request, f'{updated} address(es) marked as inactive.')
     mark_as_inactive.short_description = "Mark as inactive"
+
 
 # ============ SYSTEM CRYPTO SETTINGS ADMIN ============
 
@@ -208,8 +216,18 @@ class SystemCryptoSettingAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
 
-# Uncomment to use custom admin site
-# admin_site = CustomAdminSite(name='custom_admin')
+# ============ BULK BACKDATE FORM ============
+
+class BackdateForm(forms.Form):
+    new_timestamp = forms.DateTimeField(
+        widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}),
+        help_text="New timestamp to apply to all selected transactions. "
+                  "This will overwrite the existing timestamp on each record.",
+    )
+
+
+# ============ TRANSACTION ADMIN (WITH BACKDATING) ============
+
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
     list_display = ['user', 'amount', 'balance_after', 'timestamp', 'created_at', 'description']
@@ -218,30 +236,35 @@ class TransactionAdmin(admin.ModelAdmin):
     ordering = ['-timestamp']
     date_hierarchy = 'timestamp'
     list_per_page = 50
+    autocomplete_fields = []  # set to ['user'] if UserAdmin has search_fields
 
-    # Make it explicit which date can be backdated
     fieldsets = (
-        ('Transaction', {
-            'fields': ('user', 'amount', 'balance_after', 'description')
+        ('Transaction Details', {
+            'fields': ('user', 'amount', 'balance_after', 'description'),
         }),
         ('Dates', {
             'fields': ('timestamp', 'created_at'),
             'description': (
-                'Set "timestamp" to the business/effective date — this can be '
-                'backdated. "created_at" is the immutable system timestamp.'
+                'Set <strong>timestamp</strong> to the business / effective date — '
+                'this can be backdated. <strong>created_at</strong> is the '
+                'immutable system timestamp and cannot be changed.'
             ),
         }),
     )
+
     readonly_fields = ['created_at']
 
-    # Optional: only superusers can backdate
+    actions = ['backdate_transactions']
+
+    # ── Permissions ──────────────────────────────────────────────
     def get_readonly_fields(self, request, obj=None):
+        """Only superusers can edit the timestamp on an existing record."""
         readonly = list(super().get_readonly_fields(request, obj))
-        if not request.user.is_superuser:
+        if obj is not None and not request.user.is_superuser:
             readonly.append('timestamp')
         return readonly
 
-    # Optional: audit who changed a transaction's date
+    # ── Audit logging on save ────────────────────────────────────
     def save_model(self, request, obj, form, change):
         if change and 'timestamp' in form.changed_data:
             old = Transaction.objects.get(pk=obj.pk)
@@ -251,9 +274,27 @@ class TransactionAdmin(admin.ModelAdmin):
                 level=messages.WARNING,
             )
         super().save_model(request, obj, form, change)
-        
-class YourModelAdmin(admin.ModelAdmin):
-    list_display = ('image_display',)
 
-    def image_display(self, obj):
-        return obj.image.url if obj.image else None
+    # ── Bulk backdate action ─────────────────────────────────────
+    @admin.action(description="Backdate selected transactions")
+    def backdate_transactions(self, request, queryset):
+        if 'apply' in request.POST:
+            form = BackdateForm(request.POST)
+            if form.is_valid():
+                ts = form.cleaned_data['new_timestamp']
+                count = queryset.update(timestamp=ts)
+                self.message_user(
+                    request,
+                    f'{count} transaction(s) backdated to {ts}.',
+                    level=messages.SUCCESS,
+                )
+                return
+        else:
+            form = BackdateForm()
+
+        return render(request, 'admin/backdate_transactions.html', {
+            'items': queryset,
+            'form': form,
+            'title': 'Backdate transactions',
+            'opts': self.model._meta,
+        })
