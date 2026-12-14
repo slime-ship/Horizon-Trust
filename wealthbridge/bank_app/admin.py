@@ -5,6 +5,8 @@ from django.db.models import Count, Sum
 from django.utils.html import format_html
 from django import forms
 from django.shortcuts import render
+from django.utils import timezone # Required for the transaction timestamp
+from decimal import Decimal      # Required for balance calculations
 from .models import *
 
 
@@ -35,7 +37,7 @@ class InvestmentTransactionAdmin(admin.ModelAdmin):
     search_fields = ['user__username']
 
 
-# ============ USER PROFILE ADMIN ============
+# ============ USER PROFILE ADMIN (AUTO-TRANSACTION ON BALANCE UPDATE) ============
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
@@ -74,6 +76,49 @@ class UserProfileAdmin(admin.ModelAdmin):
 
     actions = ['freeze_accounts', 'unfreeze_accounts', 'upgrade_accounts']
 
+    # ── AUTO TRANSACTION LOGIC ───────────────────────────────────
+    def save_model(self, request, obj, form, change):
+        """Automatically create a transaction when the admin changes the balance."""
+        old_balance = Decimal('0.00')
+        
+        # If editing an existing profile, get the old balance to calculate the difference
+        if change:
+            try:
+                old_profile = UserProfile.objects.get(pk=obj.pk)
+                old_balance = old_profile.balance
+            except UserProfile.DoesNotExist:
+                pass
+        
+        # Save the profile first
+        super().save_model(request, obj, form, change)
+        
+        # Check if the balance was actually changed
+        if obj.balance != old_balance:
+            difference = obj.balance - old_balance
+            
+            # Determine if it's a credit or debit
+            if difference > 0:
+                description = "Admin Credit"
+            else:
+                description = "Admin Debit"
+                
+            # Create the transaction record
+            Transaction.objects.create(
+                user=obj.user,
+                amount=difference,
+                balance_after=obj.balance,
+                description=description,
+                timestamp=timezone.now()
+            )
+            
+            # Show a success message in the admin interface
+            self.message_user(
+                request,
+                f'Balance updated by {difference} {obj.currency}. A "{description}" transaction was created.',
+                level=messages.SUCCESS
+            )
+
+    # ── ACTIONS ──────────────────────────────────────────────────
     def freeze_accounts(self, request, queryset):
         updated = queryset.update(frozenState=True)
         self.message_user(request, f'{updated} account(s) have been frozen.')
@@ -255,15 +300,12 @@ class TransactionAdmin(admin.ModelAdmin):
 
     actions = ['backdate_transactions']
 
-    # ── Permissions ──────────────────────────────────────────────
     def get_readonly_fields(self, request, obj=None):
-        """Only superusers can edit the timestamp on an existing record."""
         readonly = list(super().get_readonly_fields(request, obj))
         if obj is not None and not request.user.is_superuser:
             readonly.append('timestamp')
         return readonly
 
-    # ── Audit logging on save ────────────────────────────────────
     def save_model(self, request, obj, form, change):
         if change and 'timestamp' in form.changed_data:
             old = Transaction.objects.get(pk=obj.pk)
@@ -274,7 +316,6 @@ class TransactionAdmin(admin.ModelAdmin):
             )
         super().save_model(request, obj, form, change)
 
-    # ── Bulk backdate action ─────────────────────────────────────
     @admin.action(description="Backdate selected transactions")
     def backdate_transactions(self, request, queryset):
         if 'apply' in request.POST:
