@@ -725,6 +725,7 @@ class InvestmentPlan(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.interest_rate}%"
+        
 class Transaction(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
@@ -740,9 +741,23 @@ class Transaction(models.Model):
         auto_now_add=True,
         help_text="System creation time. Never changes."
     )
-
+    
     class Meta:
         ordering = ['-timestamp']
 
+    # ── ADD THIS PROPERTY ────────────────────────────────────────
+    @property
+    def reference_id(self):
+        """Generates a realistic bank transaction reference (e.g., HTB-20231214-000042)"""
+        # Use timestamp if it exists, otherwise fallback to created_at
+        tx_date = self.timestamp if self.timestamp else self.created_at
+        date_str = tx_date.strftime('%Y%m%d') if tx_date else "00000000"
+        
+        # Pad the ID with zeros to make it 6 digits long (e.g., 42 -> 000042)
+        padded_id = str(self.id).zfill(6) if self.id else "000000"
+        
+        return f"HTB-{date_str}-{padded_id}"
+
     def __str__(self):
         return f"{self.user.username} - {self.description}"
+    
