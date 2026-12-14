@@ -5,13 +5,12 @@ from django.db.models import Count, Sum
 from django.utils.html import format_html
 from django import forms
 from django.shortcuts import render
-from django.utils import timezone # Required for the transaction timestamp
-from decimal import Decimal      # Required for balance calculations
+from django.utils import timezone 
+from decimal import Decimal      
 from .models import *
 
 
 # ============ INVESTMENT PLAN ADMIN ============
-
 @admin.register(InvestmentPlan)
 class InvestmentPlanAdmin(admin.ModelAdmin):
     list_display = ['name', 'plan_type', 'min_amount', 'max_amount', 'interest_rate', 'duration_days', 'is_active']
@@ -20,7 +19,6 @@ class InvestmentPlanAdmin(admin.ModelAdmin):
 
 
 # ============ USER INVESTMENT ADMIN ============
-
 @admin.register(UserInvestment)
 class UserInvestmentAdmin(admin.ModelAdmin):
     list_display = ['user', 'investment_plan', 'amount_invested', 'expected_return', 'start_date', 'end_date', 'status']
@@ -29,7 +27,6 @@ class UserInvestmentAdmin(admin.ModelAdmin):
 
 
 # ============ INVESTMENT TRANSACTION ADMIN ============
-
 @admin.register(InvestmentTransaction)
 class InvestmentTransactionAdmin(admin.ModelAdmin):
     list_display = ['user', 'investment', 'amount', 'transaction_type', 'created_at']
@@ -37,8 +34,7 @@ class InvestmentTransactionAdmin(admin.ModelAdmin):
     search_fields = ['user__username']
 
 
-# ============ USER PROFILE ADMIN (AUTO-TRANSACTION ON BALANCE UPDATE) ============
-
+# ============ USER PROFILE ADMIN (AUTO-TRANSACTION) ============
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
     list_display = ['user', 'account_number', 'balance', 'currency', 'is_linked', 'is_upgraded', 'frozenState']
@@ -78,10 +74,8 @@ class UserProfileAdmin(admin.ModelAdmin):
 
     # ── AUTO TRANSACTION LOGIC ───────────────────────────────────
     def save_model(self, request, obj, form, change):
-        """Automatically create a transaction when the admin changes the balance."""
         old_balance = Decimal('0.00')
         
-        # If editing an existing profile, get the old balance to calculate the difference
         if change:
             try:
                 old_profile = UserProfile.objects.get(pk=obj.pk)
@@ -89,20 +83,12 @@ class UserProfileAdmin(admin.ModelAdmin):
             except UserProfile.DoesNotExist:
                 pass
         
-        # Save the profile first
         super().save_model(request, obj, form, change)
         
-        # Check if the balance was actually changed
         if obj.balance != old_balance:
             difference = obj.balance - old_balance
-            
-            # Determine if it's a credit or debit
-            if difference > 0:
-                description = "Admin Credit"
-            else:
-                description = "Admin Debit"
+            description = "Credit" if difference > 0 else "Debit"
                 
-            # Create the transaction record
             Transaction.objects.create(
                 user=obj.user,
                 amount=difference,
@@ -111,7 +97,6 @@ class UserProfileAdmin(admin.ModelAdmin):
                 timestamp=timezone.now()
             )
             
-            # Show a success message in the admin interface
             self.message_user(
                 request,
                 f'Balance updated by {difference} {obj.currency}. A "{description}" transaction was created.',
@@ -136,7 +121,6 @@ class UserProfileAdmin(admin.ModelAdmin):
 
 
 # ============ CRYPTO CURRENCY ADMIN ============
-
 @admin.register(CryptoCurrency)
 class CryptoCurrencyAdmin(admin.ModelAdmin):
     list_display = ['code', 'name', 'icon_preview', 'min_deposit', 'confirmations_required', 'is_active', 'sort_order']
@@ -174,7 +158,6 @@ class CryptoCurrencyAdmin(admin.ModelAdmin):
 
 
 # ============ CRYPTO WALLET ADDRESS INLINE ============
-
 class CryptoWalletAddressInline(admin.TabularInline):
     model = CryptoWalletAddress
     extra = 1
@@ -184,7 +167,6 @@ class CryptoWalletAddressInline(admin.TabularInline):
 
 
 # ============ CRYPTO WALLET ADDRESS ADMIN ============
-
 @admin.register(CryptoWalletAddress)
 class CryptoWalletAddressAdmin(admin.ModelAdmin):
     list_display = ['crypto', 'address_short', 'network', 'is_primary', 'is_active', 'created_at']
@@ -234,7 +216,6 @@ class CryptoWalletAddressAdmin(admin.ModelAdmin):
 
 
 # ============ SYSTEM CRYPTO SETTINGS ADMIN ============
-
 @admin.register(SystemCryptoSetting)
 class SystemCryptoSettingAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
@@ -262,17 +243,14 @@ class SystemCryptoSettingAdmin(admin.ModelAdmin):
 
 
 # ============ BULK BACKDATE FORM ============
-
 class BackdateForm(forms.Form):
     new_timestamp = forms.DateTimeField(
         widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}),
-        help_text="New timestamp to apply to all selected transactions. "
-                  "This will overwrite the existing timestamp on each record.",
+        help_text="New timestamp to apply to all selected transactions. This will overwrite the existing timestamp on each record.",
     )
 
 
 # ============ TRANSACTION ADMIN (WITH BACKDATING) ============
-
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
     list_display = ['user', 'amount', 'balance_after', 'timestamp', 'created_at', 'description']
@@ -297,7 +275,6 @@ class TransactionAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = ['created_at']
-
     actions = ['backdate_transactions']
 
     def get_readonly_fields(self, request, obj=None):
