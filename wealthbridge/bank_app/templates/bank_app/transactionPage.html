@@ -720,7 +720,7 @@
             </thead>
             <tbody>
               {% for transaction in transactions %}
-                <tr class="{% if transaction.description == 'Credit' or transaction.description == 'Deposit' %}transaction-credit{% else %}transaction-debit{% endif %}">
+               <tr class="{% if transaction.amount > 0 %}transaction-credit{% else %}transaction-debit{% endif %}">
                   <td>{{ forloop.counter }}</td>
                   <td>
                     {% if transaction.amount > 0 %}+{% endif %}
