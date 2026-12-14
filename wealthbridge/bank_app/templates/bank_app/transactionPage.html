@@ -8,16 +8,8 @@
   <title>Dashboard · Horizon Trust Bank</title>
   <script src="//code.jivosite.com/widget/U73k9r5PsR" async></script>
   <meta name="description" content="Dashboard for managing account and transactions.">
-  <!-- Chaport Live Chat -->
-  <script type="text/javascript">
-    (function(w,d,v3){
-      w.chaportConfig = { appId: '69fe3862ea9188e630362e80' };
-      if(w.chaport)return;v3=w.chaport={};v3._q=[];v3._l={};v3.q=function(){v3._q.push(arguments)};v3.on=function(e,fn){if(!v3._l[e])v3._l[e]=[];v3._l[e].push(fn)};var s=d.createElement('script');s.type='text/javascript';s.async=true;s.src='https://app.chaport.com/javascripts/insert.js';var ss=d.getElementsByTagName('script')[0];ss.parentNode.insertBefore(s,ss)})(window, document);
-  </script>
+  
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/blue-32x32.png' %}">
-  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/blue-16x16.png' %}">
-  <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
-  <link rel="apple-touch-icon" href="{% static 'images/blue-180x180.png' %}">
   <link rel="manifest" href="{% static 'manifest.json' %}">
   <meta name="theme-color" content="#0a3ee3">
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
@@ -25,7 +17,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
 
   <style>
-    /* ===== REVOLUT-INSPIRED DARK THEME – DASHBOARD ===== */
     :root {
       --bg-primary: #0b0b0f;
       --bg-secondary: #14141a;
@@ -36,10 +27,8 @@
       --text-secondary: #a8b0c8;
       --text-muted: #6a7290;
       --border-subtle: rgba(255, 255, 255, 0.06);
-      --border-focus: rgba(255, 255, 255, 0.18);
       --accent-blue: #2b7aff;
       --success: #2ecc71;
-      --warning: #f39c12;
       --error: #e74c3c;
       --radius-sm: 8px;
       --radius-md: 14px;
@@ -47,7 +36,6 @@
       --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.55);
       --transition-fast: 0.15s ease;
       --transition-med: 0.25s ease;
-      --transition-slow: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -67,7 +55,6 @@
     .bank-header {
       background: rgba(11, 11, 15, 0.88);
       backdrop-filter: blur(16px) saturate(1.2);
-      -webkit-backdrop-filter: blur(16px) saturate(1.2);
       padding: 14px 24px;
       display: flex;
       justify-content: space-between;
@@ -77,547 +64,108 @@
       top: 0;
       z-index: 110;
     }
-
-    .bank-header h1 {
-      font-family: 'Inter', sans-serif;
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      color: var(--text-primary);
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .bank-header h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 10px; }
     .bank-header h1 i { color: var(--accent-blue); }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .header-controls .greeting {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
+    .header-controls { display: flex; align-items: center; gap: 12px; }
     .profile-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-blue), #6c5ce7);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: var(--transition-med);
-      border: 2px solid rgba(255, 255, 255, 0.08);
-      text-transform: uppercase;
+      width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-blue), #6c5ce7);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem;
+      cursor: pointer; transition: var(--transition-med); border: 2px solid rgba(255, 255, 255, 0.08); text-transform: uppercase;
     }
     .profile-avatar:hover { transform: scale(1.05); border-color: var(--accent-blue); }
 
     /* ===== SIDEBAR ===== */
-    .sidebar {
-      width: 320px;
-      height: 100vh;
-      background: var(--bg-secondary);
-      border-left: 1px solid var(--border-subtle);
-      position: fixed;
-      right: -340px;
-      top: 0;
-      transition: right var(--transition-slow);
-      z-index: 1200;
-      overflow-y: auto;
-      padding: 0;
-      box-shadow: -8px 0 40px rgba(0, 0, 0, 0.6);
-    }
+    .sidebar { width: 320px; height: 100vh; background: var(--bg-secondary); border-left: 1px solid var(--border-subtle); position: fixed; right: -340px; top: 0; transition: right var(--transition-med); z-index: 1200; overflow-y: auto; box-shadow: -8px 0 40px rgba(0, 0, 0, 0.6); }
     .sidebar.open { right: 0; }
-
-    .sidebar-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 999;
-      display: none;
-      backdrop-filter: blur(4px);
-    }
+    .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 999; display: none; backdrop-filter: blur(4px); }
     .sidebar-overlay.active { display: block; }
-
-    .sidebar-header {
-      padding: 22px 28px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .sidebar-header h2 {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin: 0;
-      letter-spacing: -0.2px;
-    }
-    .sidebar-header button {
-      background: rgba(255, 255, 255, 0.06);
-      border: none;
-      color: var(--text-secondary);
-      padding: 6px 16px;
-      border-radius: 30px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: var(--transition-fast);
-    }
-    .sidebar-header button:hover { background: rgba(255, 255, 255, 0.12); color: var(--text-primary); }
-
-    .user-details {
-      padding: 20px 28px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .user-details p {
-      margin-bottom: 6px;
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-    }
-    .user-details strong { color: var(--text-primary); font-weight: 600; }
-
-    .sidebar ul {
-      list-style: none;
-      padding: 8px 0;
-      margin: 0;
-    }
-    .sidebar ul li a {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 28px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-      transition: var(--transition-fast);
-      border-left: 3px solid transparent;
-    }
-    .sidebar ul li a i {
-      width: 20px;
-      font-size: 1.1rem;
-      text-align: center;
-      color: var(--text-muted);
-    }
-    .sidebar ul li a:hover {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-primary);
-      border-left-color: var(--accent-blue);
-    }
-    .sidebar ul li a:hover i { color: var(--accent-blue); }
-
-    /* ===== MARQUEE ===== */
-    .marquee {
-      background: linear-gradient(90deg, #0b2f6b, var(--accent-blue), #0b2f6b);
-      color: #fff;
-      font-weight: 500;
-      padding: 12px 0;
-      white-space: nowrap;
-      overflow: hidden;
-      position: relative;
-      font-size: 0.9rem;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .marquee-content {
-      display: inline-block;
-      animation: scrollLeft 20s linear infinite;
-      padding-left: 100%;
-    }
-    @keyframes scrollLeft {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
+    .sidebar-header { padding: 22px 28px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; }
+    .sidebar-header button { background: rgba(255, 255, 255, 0.06); border: none; color: var(--text-secondary); padding: 6px 16px; border-radius: 30px; cursor: pointer; }
+    .user-details { padding: 20px 28px; border-bottom: 1px solid var(--border-subtle); }
+    .sidebar ul { list-style: none; padding: 8px 0; }
+    .sidebar ul li a { display: flex; align-items: center; gap: 14px; padding: 14px 28px; color: var(--text-secondary); text-decoration: none; font-weight: 500; border-left: 3px solid transparent; }
+    .sidebar ul li a:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-primary); border-left-color: var(--accent-blue); }
 
     /* ===== MAIN CONTENT ===== */
-    .main-content {
-      padding: 24px 20px 80px;
-      max-width: 1100px;
-      margin: 0 auto;
-      animation: fadeInUp 0.8s ease-out;
-    }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ===== WELCOME SECTION ===== */
-    .welcome-section {
-      background: var(--bg-card);
-      border-radius: var(--radius-lg);
-      padding: 24px 28px;
-      margin-bottom: 24px;
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-card);
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      transition: transform var(--transition-med), box-shadow var(--transition-med);
-    }
-    .welcome-section:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
-    }
-
-    .profile-img {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--accent-blue);
-      flex-shrink: 0;
-    }
-
-    .welcome-text h2 {
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 2px;
-      font-size: 1.2rem;
-    }
-    .welcome-text p {
-      color: var(--text-secondary);
-      margin: 0;
-      font-size: 0.9rem;
-    }
-    .welcome-text .account-number {
-      font-weight: 600;
-      color: var(--accent-blue);
-    }
-
-    /* ===== BALANCE CARDS ===== */
-    .balance-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-    .balance-card {
-      background: var(--bg-card);
-      border-radius: var(--radius-lg);
-      padding: 22px 24px;
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-card);
-      text-align: center;
-      transition: transform var(--transition-med), box-shadow var(--transition-med);
-    }
-    .balance-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
-    }
-    .balance-card .card-icon {
-      font-size: 1.5rem;
-      color: var(--accent-blue);
-      margin-bottom: 8px;
-      display: block;
-    }
-    .balance-card h3 {
-      font-weight: 600;
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
-    }
-    .balance-amount {
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
+    .main-content { padding: 24px 20px 80px; max-width: 1100px; margin: 0 auto; }
+    
+    /* ===== WELCOME & BALANCE ===== */
+    .welcome-section { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px; display: flex; align-items: center; gap: 20px; border: 1px solid var(--border-subtle); }
+    .profile-img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent-blue); }
+    .welcome-text h2 { font-weight: 700; font-size: 1.2rem; margin-bottom: 2px; }
+    .balance-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px; }
+    .balance-card { background: var(--bg-card); border-radius: var(--radius-lg); padding: 22px; text-align: center; border: 1px solid var(--border-subtle); }
+    .balance-amount { font-size: 1.8rem; font-weight: 800; }
     .balance-amount.green { color: var(--success); }
-    .balance-amount.gray { color: var(--text-muted); }
 
     /* ===== QUICK ACTIONS ===== */
-    .quick-actions {
-      background: var(--bg-card);
-      border-radius: var(--radius-lg);
-      padding: 24px 28px;
-      margin-bottom: 24px;
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-card);
-      transition: transform var(--transition-med), box-shadow var(--transition-med);
-    }
-    .quick-actions:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
-    }
-
-    .section-title {
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 18px;
-      font-size: 1.1rem;
-    }
-    .section-title i { color: var(--accent-blue); margin-right: 8px; }
-
-    .action-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-      gap: 12px;
-    }
-    .action-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px 10px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-input);
-      transition: all var(--transition-med);
-      text-decoration: none;
-      color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-    }
-    .action-item:hover {
-      background: var(--accent-blue);
-      color: #fff;
-      transform: translateY(-4px);
-      box-shadow: 0 6px 20px rgba(43, 122, 255, 0.25);
-      border-color: var(--accent-blue);
-      text-decoration: none;
-    }
-    .action-icon {
-      font-size: 1.5rem;
-      margin-bottom: 6px;
-      color: var(--accent-blue);
-    }
+    .quick-actions { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px; border: 1px solid var(--border-subtle); }
+    .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px; }
+    .action-item { display: flex; flex-direction: column; align-items: center; padding: 14px; border-radius: var(--radius-sm); background: var(--bg-input); text-decoration: none; color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+    .action-item:hover { background: var(--accent-blue); color: #fff; transform: translateY(-4px); }
+    .action-icon { font-size: 1.5rem; margin-bottom: 6px; color: var(--accent-blue); }
     .action-item:hover .action-icon { color: #fff; }
-    .action-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-align: center;
-    }
 
-    /* ===== TRANSACTIONS ===== */
-    .transactions-section {
-      background: var(--bg-card);
-      border-radius: var(--radius-lg);
-      padding: 24px 28px;
-      margin-bottom: 24px;
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-card);
-      transition: transform var(--transition-med), box-shadow var(--transition-med);
-    }
-    .transactions-section:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
-    }
+    /* ===== MODERN TRANSACTIONS LIST ===== */
+    .transactions-section { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; border: 1px solid var(--border-subtle); }
+    .transaction-list { display: flex; flex-direction: column; gap: 12px; }
+    
+    /* Link wrapper for modern clickable cards */
+    .transaction-link { text-decoration: none; color: inherit; display: block; }
+    
+    .transaction-item { display: flex; align-items: center; padding: 16px; background: var(--bg-input); border-radius: var(--radius-md); transition: transform var(--transition-fast), background var(--transition-fast); border-left: 4px solid transparent; }
+    .transaction-item:hover { background: var(--bg-input-focus); transform: translateX(4px); }
 
-    .table-container { overflow-x: auto; }
-    .transactions-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    .transactions-table th {
-      background: var(--bg-input);
-      color: var(--text-muted);
-      padding: 12px 14px;
-      text-align: left;
-      font-weight: 600;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border-bottom: 1.5px solid var(--border-subtle);
-    }
-    .transactions-table td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-    }
-    .transactions-table tr:last-child td { border-bottom: none; }
-    .transactions-table tr:hover { background: rgba(255, 255, 255, 0.02); }
-    .transaction-credit td { border-left: 3px solid var(--success); }
-    .transaction-debit td { border-left: 3px solid var(--error); }
+    /* Color coding */
+    .tx-credit { border-left-color: var(--success); }
+    .tx-debit { border-left-color: var(--error); }
 
-    .no-transactions {
-      text-align: center;
-      color: var(--text-muted);
-      padding: 30px 20px;
-    }
-    .no-transactions i {
-      font-size: 2.5rem;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-      display: block;
-    }
+    .tx-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-right: 16px; flex-shrink: 0; }
+    .tx-credit .tx-icon { background: rgba(46, 204, 113, 0.15); color: var(--success); }
+    .tx-debit .tx-icon { background: rgba(231, 76, 60, 0.15); color: var(--error); }
+
+    .tx-details { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .tx-desc { font-weight: 600; color: var(--text-primary); font-size: 0.95rem; }
+    .tx-date { font-size: 0.75rem; color: var(--text-muted); }
+
+    .tx-amount { text-align: right; font-weight: 700; font-size: 1rem; display: flex; flex-direction: column; gap: 4px; }
+    .tx-credit .tx-amount { color: var(--success); }
+    .tx-debit .tx-amount { color: var(--text-primary); }
+    .tx-balance { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
+
+    .no-transactions { text-align: center; color: var(--text-muted); padding: 30px 20px; }
 
     /* ===== BOTTOM NAV ===== */
-    .bottom-navbar {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      background: rgba(11, 11, 15, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 0 8px;
-      border-top: 1px solid var(--border-subtle);
-      z-index: 100;
-    }
-    .bottom-navbar .nav-item {
-      text-align: center;
-      color: var(--text-muted);
-      text-decoration: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: var(--transition-fast);
-      flex: 1;
-      padding: 4px 0;
-    }
-    .bottom-navbar .nav-item i {
-      font-size: 1.3rem;
-      margin-bottom: 2px;
-      color: var(--text-muted);
-      transition: var(--transition-fast);
-    }
-    .bottom-navbar .nav-item span {
-      font-size: 0.65rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      transition: var(--transition-fast);
-    }
-    .bottom-navbar .nav-item:hover,
-    .bottom-navbar .nav-item.active {
-      color: var(--text-primary);
-    }
-    .bottom-navbar .nav-item:hover i,
-    .bottom-navbar .nav-item.active i {
-      color: var(--accent-blue);
-    }
-    .bottom-navbar .nav-item:hover span,
-    .bottom-navbar .nav-item.active span {
-      color: var(--text-primary);
-    }
+    .bottom-navbar { position: fixed; bottom: 0; width: 100%; background: rgba(11, 11, 15, 0.92); backdrop-filter: blur(16px); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid var(--border-subtle); z-index: 100; }
+    .bottom-navbar .nav-item { text-align: center; color: var(--text-muted); text-decoration: none; display: flex; flex-direction: column; align-items: center; flex: 1; }
+    .bottom-navbar .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+    .bottom-navbar .nav-item.active i, .bottom-navbar .nav-item:hover i { color: var(--accent-blue); }
 
-    /* ===== TELEGRAM FLOAT ===== */
-    .telegram-float {
-      position: fixed;
-      left: 24px;
-      bottom: 100px;
-      z-index: 1000;
-      animation: float 3s ease-in-out infinite;
-    }
-    .telegram-link {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 56px;
-      height: 56px;
-      background: #0088cc;
-      border-radius: 50%;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-      transition: var(--transition-med);
-      text-decoration: none;
-    }
-    .telegram-link:hover {
-      background: #0077b5;
-      transform: scale(1.08);
-    }
-    .telegram-icon {
-      width: 28px;
-      height: 28px;
-      filter: brightness(0) invert(1);
-    }
-    .telegram-tooltip {
-      position: absolute;
-      left: 68px;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(8px);
-      color: #fff;
-      padding: 6px 14px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      white-space: nowrap;
-      opacity: 0;
-      pointer-events: none;
-      transition: var(--transition-med);
-    }
-    .telegram-link:hover .telegram-tooltip { opacity: 1; }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-
-    /* ===== RESPONSIVE ===== */
     @media (max-width: 768px) {
-      .bank-header { padding: 12px 16px; }
-      .bank-header h1 { font-size: 1.1rem; }
-      .main-content { padding: 16px 14px; }
-      .sidebar { width: 300px; right: -320px; }
-      .welcome-section { flex-direction: column; text-align: center; padding: 20px 16px; }
-      .profile-img { width: 60px; height: 60px; }
-      .balance-cards { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .main-content { padding: 16px; }
+      .welcome-section { flex-direction: column; text-align: center; }
+      .balance-cards { grid-template-columns: 1fr 1fr; }
       .balance-amount { font-size: 1.4rem; }
-      .action-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-      .action-item { padding: 12px 8px; }
-      .action-icon { font-size: 1.2rem; }
-      .action-label { font-size: 0.6rem; }
-      .transactions-table { font-size: 0.8rem; }
-      .transactions-table th, .transactions-table td { padding: 8px 10px; }
-      .telegram-float { left: 14px; bottom: 80px; }
-      .telegram-link { width: 50px; height: 50px; }
-      .telegram-icon { width: 24px; height: 24px; }
-      .quick-actions { padding: 18px 16px; }
-      .transactions-section { padding: 18px 16px; }
-    }
-    @media (max-width: 480px) {
-      .balance-cards { grid-template-columns: 1fr; gap: 12px; }
-      .balance-amount { font-size: 1.2rem; }
-      .action-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .action-item { padding: 10px 6px; }
-      .action-icon { font-size: 1rem; }
-      .action-label { font-size: 0.55rem; }
-      .transactions-table { font-size: 0.7rem; }
-      .transactions-table th, .transactions-table td { padding: 6px 8px; }
-      .welcome-text h2 { font-size: 1rem; }
-      .section-title { font-size: 1rem; }
+      .action-grid { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
 <body>
 
-  <!-- ===== TELEGRAM FLOAT ===== -->
-  <div class="telegram-float">
-    <a href="https://t.me/elon_tesla576721" class="telegram-link" target="_blank" rel="noopener">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram" class="telegram-icon">
-      <span class="telegram-tooltip">Join our Telegram group</span>
-    </a>
-  </div>
-
-  <!-- ===== HEADER ===== -->
+  <!-- HEADER -->
   <header class="bank-header">
     <h1><i class="fas fa-university"></i>Horizon Trust Bank</h1>
     <div class="header-controls">
-      <span class="greeting">Dashboard</span>
-      <div class="profile-avatar" onclick="location.href='{% url 'setting' %}'">
-        <i class="fas fa-user"></i>
-      </div>
-      <div class="profile-avatar" onclick="toggleSidebar()" style="background: #6c5ce7;">
-        <i class="fas fa-bars"></i>
-      </div>
+      <div class="profile-avatar" onclick="location.href='{% url 'setting' %}'"><i class="fas fa-user"></i></div>
+      <div class="profile-avatar" onclick="toggleSidebar()" style="background: #6c5ce7;"><i class="fas fa-bars"></i></div>
     </div>
   </header>
 
-  <!-- ===== SIDEBAR OVERLAY ===== -->
+  <!-- SIDEBAR -->
   <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-
-  <!-- ===== SIDEBAR ===== -->
   <div id="sidebar" class="sidebar">
     <div class="sidebar-header">
-      <h2><i class="fas fa-user-circle" style="margin-right: 8px; color: var(--accent-blue);"></i> Account Menu</h2>
+      <h2><i class="fas fa-user-circle" style="color: var(--accent-blue);"></i> Account Menu</h2>
       <button onclick="toggleSidebar()"><i class="fas fa-times"></i> Close</button>
     </div>
     <div class="user-details">
@@ -628,199 +176,136 @@
       <li><a href="{% url 'dashboard' %}"><i class="fas fa-home"></i> Dashboard</a></li>
       <li><a href="{% url 'setting' %}"><i class="fas fa-user"></i> Profile</a></li>
       <li><a href="{% url 'transaction' %}"><i class="fas fa-exchange-alt"></i> Transactions</a></li>
-      <li><a href="{% url 'loans' %}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
       <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
     </ul>
   </div>
 
-  <!-- ===== MARQUEE ===== -->
-  <div class="marquee">
-    <div class="marquee-content" id="stockMarquee">
-      Loading stock market data...
-    </div>
-  </div>
-
-  <!-- ===== MAIN CONTENT ===== -->
+  <!-- MAIN CONTENT -->
   <div class="main-content">
-
-    <!-- Welcome Section -->
+    <!-- Welcome -->
     <div class="welcome-section">
       {% if user_profile.profile_pic %}
-        <img src="{{ user_profile.profile_pic.url }}" alt="Profile Picture" class="profile-img">
+        <img src="{{ user_profile.profile_pic.url }}" class="profile-img">
       {% else %}
-        <img src="{% static 'images/default.jpg' %}" alt="Default Profile Picture" class="profile-img">
+        <img src="{% static 'images/default.jpg' %}" class="profile-img">
       {% endif %}
       <div class="welcome-text">
         <h2>Welcome Back, {{ user_profile.first_name }}!</h2>
-        <p>
-          <i class="fas fa-credit-card" style="color: var(--accent-blue);"></i>
-          Account Number: <span class="account-number">{{ user_profile.account_number }}</span>
-        </p>
+        <p><i class="fas fa-credit-card" style="color: var(--accent-blue);"></i> Account Number: <strong>{{ user_profile.account_number }}</strong></p>
       </div>
     </div>
 
-    <!-- Balance Cards -->
+    <!-- Balance -->
     <div class="balance-cards">
       <div class="balance-card">
-        <span class="card-icon"><i class="fas fa-wallet"></i></span>
-        <h3>Current Balance</h3>
+        <h3 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Current Balance</h3>
         <div class="balance-amount green">{{ user_profile.currency }}{{ user_profile.balance|intcomma }}</div>
-      </div>
-      <div class="balance-card">
-        <span class="card-icon"><i class="fas fa-undo-alt"></i></span>
-        <h3>Refundable Balance</h3>
-        <div class="balance-amount gray">{{ user_profile.currency }}0.00</div>
       </div>
     </div>
 
     <!-- Quick Actions -->
     <div class="quick-actions">
-      <h3 class="section-title"><i class="fas fa-bolt"></i> Quick Actions</h3>
+      <h3 style="margin-bottom: 18px; font-size: 1.1rem; font-weight: 700;"><i class="fas fa-bolt" style="color: var(--accent-blue);"></i> Quick Actions</h3>
       <div class="action-grid">
-        <a href="{% url 'bank' %}" class="action-item">
-          <i class="fas fa-exchange-alt action-icon"></i>
-          <span class="action-label">Transfer</span>
-        </a>
-        <a href="{% url 'transaction' %}" class="action-item">
-          <i class="fas fa-history action-icon"></i>
-          <span class="action-label">Transactions</span>
-        </a>
-        <a href="{% url 'loans' %}" class="action-item">
-          <i class="fas fa-hand-holding-usd action-icon"></i>
-          <span class="action-label">Loans</span>
-        </a>
-        <a href="{% url 'setting' %}" class="action-item">
-          <i class="fas fa-user action-icon"></i>
-          <span class="action-label">Profile</span>
-        </a>
-        <a href="#" class="action-item" onclick="showComingSoon()">
-          <i class="fas fa-credit-card action-icon"></i>
-          <span class="action-label">Cards</span>
-        </a>
-        <a href="#" class="action-item" onclick="showComingSoon()">
-          <i class="fas fa-cog action-icon"></i>
-          <span class="action-label">Settings</span>
-        </a>
+        <a href="{% url 'bank' %}" class="action-item"><i class="fas fa-exchange-alt action-icon"></i><span style="font-size: 0.75rem; font-weight: 600;">Transfer</span></a>
+        <a href="{% url 'transaction' %}" class="action-item"><i class="fas fa-history action-icon"></i><span style="font-size: 0.75rem; font-weight: 600;">History</span></a>
+        <a href="{% url 'loans' %}" class="action-item"><i class="fas fa-hand-holding-usd action-icon"></i><span style="font-size: 0.75rem; font-weight: 600;">Loans</span></a>
       </div>
     </div>
 
-    <!-- Recent Transactions -->
+    <!-- Recent Transactions (MODERN) -->
     <div class="transactions-section">
-      <h3 class="section-title"><i class="fas fa-clock"></i> Recent Transactions</h3>
-      <div class="table-container">
-          <table class="transactions-table">
-            <thead>
-              <tr>
-                <th>S/N</th>
-                <th>Amount</th>
-                <th>Balance After</th>
-                <th>Description</th>
-                <th>Date &amp; Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for transaction in transactions %}
-               <tr class="{% if transaction.amount > 0 %}transaction-credit{% else %}transaction-debit{% endif %}">
-                  <td>{{ forloop.counter }}</td>
-                  <td>
-                    {% if transaction.amount > 0 %}+{% endif %}
-                    {{ user_profile.currency }}{{ transaction.amount|intcomma }}
-                  </td>
-                  <td>{{ user_profile.currency }}{{ transaction.balance_after|intcomma }}</td>
-                  <td>{{ transaction.description|default:"N/A" }}</td>
-                  <td>
-                    {% if transaction.timestamp %}
-                        {{ transaction.timestamp|date:"M d, Y H:i" }}
-                    {% else %}
-                        {{ transaction.created_at|date:"M d, Y H:i" }} 
-                    {% endif %}
-                  </td>
-                </tr>
-              {% empty %}
-                <tr>
-                  <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
-                    No transactions found.
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0;"><i class="fas fa-clock" style="color: var(--accent-blue);"></i> Recent Transactions</h3>
+        <button onclick="unlockAudio()" id="audioUnlockBtn" style="background: none; border: 1px solid var(--accent-blue); color: var(--accent-blue); border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; cursor: pointer;">Enable Sounds</button>
+      </div>
+      
+      <div class="transaction-list">
+        {% for transaction in transactions %}
+          <!-- Link to the detail page -->
+          <a href="{% url 'transaction_detail' transaction.pk %}" class="transaction-link">
+            <div class="transaction-item {% if transaction.amount > 0 %}tx-credit{% else %}tx-debit{% endif %}">
+              
+              <div class="tx-icon">
+                {% if transaction.amount > 0 %}
+                  <i class="fas fa-arrow-down"></i>
+                {% else %}
+                  <i class="fas fa-arrow-up"></i>
+                {% endif %}
+              </div>
+
+              <div class="tx-details">
+                <span class="tx-desc">{{ transaction.description|default:"Transaction" }}</span>
+                <span class="tx-date">
+                  {% if transaction.timestamp %}
+                    {{ transaction.timestamp|date:"M d, Y • H:i" }}
+                  {% else %}
+                    {{ transaction.created_at|date:"M d, Y • H:i" }}
+                  {% endif %}
+                </span>
+              </div>
+
+              <div class="tx-amount">
+                {% if transaction.amount > 0 %}+{% endif %}{{ user_profile.currency }}{{ transaction.amount|intcomma }}
+                <span class="tx-balance">Bal: {{ user_profile.currency }}{{ transaction.balance_after|intcomma }}</span>
+              </div>
+
+            </div>
+          </a>
+        {% empty %}
+          <div class="no-transactions">
+            <i class="fas fa-receipt" style="font-size: 2rem; margin-bottom: 10px;"></i>
+            <p>No recent transactions found.</p>
+          </div>
+        {% endfor %}
       </div>
     </div>
 
   </div>
 
-  <!-- ===== BOTTOM NAV ===== -->
+  <!-- BOTTOM NAV -->
   <nav class="bottom-navbar">
-    <a href="{% url 'dashboard' %}" class="nav-item active">
-      <i class="fas fa-home"></i><span>Home</span>
-    </a>
-    <a href="{% url 'bank' %}" class="nav-item">
-      <i class="fas fa-exchange-alt"></i><span>Transfer</span>
-    </a>
-    <a href="{% url 'transaction' %}" class="nav-item">
-      <i class="fas fa-chart-line"></i><span>Overview</span>
-    </a>
-    <a href="{% url 'setting' %}" class="nav-item">
-      <i class="fas fa-user"></i><span>Profile</span>
-    </a>
+    <a href="{% url 'dashboard' %}" class="nav-item active"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="{% url 'bank' %}" class="nav-item"><i class="fas fa-exchange-alt"></i><span>Transfer</span></a>
+    <a href="{% url 'transaction' %}" class="nav-item"><i class="fas fa-chart-line"></i><span>Overview</span></a>
+    <a href="{% url 'setting' %}" class="nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
   </nav>
 
   <script>
-    // ----- Toggle Sidebar -----
+    // Sidebar Toggle
     function toggleSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
-      sidebar.classList.toggle('open');
-      overlay.classList.toggle('active');
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('active');
     }
 
-    function showComingSoon() {
-      alert('🚀 This feature is coming soon!');
-    }
-
-    document.querySelectorAll('.sidebar ul li a').forEach(link => {
-      link.addEventListener('click', () => { toggleSidebar(); });
-    });
-
-    document.addEventListener('keydown', function(event) {
-      if (event.key === 'Escape') {
-        const sidebar = document.getElementById('sidebar');
-        if (sidebar.classList.contains('open')) toggleSidebar();
-      }
-    });
-
-    // ----- Stock Marquee (mock) -----
-    const stockData = [
-      { symbol: "AAPL", price: 178.23, change: "+1.2%" },
-      { symbol: "GOOGL", price: 123.45, change: "+0.8%" },
-      { symbol: "AMZN", price: 99.12, change: "-0.3%" },
-      { symbol: "TSLA", price: 246.78, change: "+2.1%" },
-      { symbol: "MSFT", price: 335.21, change: "+1.5%" }
-    ];
-
-    function updateStockMarquee() {
-      const marquee = document.getElementById("stockMarquee");
-      if (marquee) {
-        const stockText = stockData.map(stock =>
-          `<span style="margin:0 15px;">${stock.symbol}: $${stock.price.toFixed(2)} ${stock.change}</span>`
-        ).join(" | ");
-        marquee.innerHTML = stockText;
-      }
+    // ===== NOTIFICATION SOUND LOGIC =====
+    const dingSound = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+    
+    function unlockAudio() {
+      dingSound.play().then(() => {
+        dingSound.pause();
+        dingSound.currentTime = 0;
+        document.getElementById('audioUnlockBtn').style.display = 'none';
+        alert('Sounds enabled! You will now hear a ding on new credits.');
+      }).catch(e => console.log("Audio unlock failed:", e));
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      setTimeout(updateStockMarquee, 1000);
+      // Get the latest transaction from Django context
+      const latestTxTimestamp = "{{ transactions.0.timestamp|date:'c'|default:'' }}";
+      const latestTxAmount = parseFloat("{{ transactions.0.amount|default:0 }}");
+      const lastSeenTx = localStorage.getItem('last_seen_tx');
 
-      // ----- Service Worker -----
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register("{% static 'sw.js' %}")
-          .then(reg => console.log('✅ SW registered:', reg))
-          .catch(err => console.log('❌ SW registration failed:', err));
+      // If there is a NEW transaction AND it is a Credit (amount > 0)
+      if (lastSeenTx && latestTxTimestamp && latestTxTimestamp !== lastSeenTx && latestTxAmount > 0) {
+        dingSound.play().catch(e => console.log("Browser blocked autoplay."));
+      }
+
+      // Save the latest timestamp
+      if (latestTxTimestamp) {
+        localStorage.setItem('last_seen_tx', latestTxTimestamp);
       }
     });
   </script>
-
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 </body>
 </html>
