@@ -236,7 +236,6 @@ class TransactionAdmin(admin.ModelAdmin):
     ordering = ['-timestamp']
     date_hierarchy = 'timestamp'
     list_per_page = 50
-    autocomplete_fields = []  # set to ['user'] if UserAdmin has search_fields
 
     fieldsets = (
         ('Transaction Details', {
